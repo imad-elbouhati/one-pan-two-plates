@@ -322,9 +322,9 @@
       <li><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#2F6B4F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>$19 for the first 4 weeks, one-time payment, no subscription</li>
       <li><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#2F6B4F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Full refund if week 1 doesn’t work for you</li>
     </ul>
-    <a class="btn btn-primary btn-block" id="cta-btn" href="https://shareddinnerplans.carrd.co/?ref=calculator" data-goatcounter-click="cta_clicked" data-goatcounter-title="CTA clicked: plan our week">Plan our week — $19</a>
+    <a class="btn btn-primary btn-block" id="cta-btn" href="https://tally.so/r/Z96P5e?source=calculator" data-goatcounter-click="cta_clicked" data-goatcounter-title="CTA clicked: plan our week">Plan our week — $19</a>
     <p class="cta-reassure"><span>✓ No subscription</span><span>✓ Nothing charged until you get an invoice</span></p>
-    <p class="cta-sub">Takes a few minutes to tell us what you already cook.</p>
+    <p class="cta-sub">Takes a few minutes to tell us what you already cook. <a id="details-link" href="https://shareddinnerplans.carrd.co/?ref=calculator">Read the details first</a></p>
   </section>
 
   <div class="privacy">
@@ -361,6 +361,15 @@
   }
 
   var $ = function(id){ return document.getElementById(id); };
+
+  // ---- Attribution: carry the visit's source (utm_source / ref / source) to the Tally form ----
+  (function(){
+    var q = new URLSearchParams(location.search);
+    var raw = q.get("utm_source") || q.get("ref") || q.get("source") || "direct";
+    var src = String(raw).toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 30) || "direct";
+    var cta = document.getElementById("cta-btn");
+    if (cta) cta.href = "https://tally.so/r/Z96P5e?source=" + encodeURIComponent("calculator_" + src);
+  })();
   var G_PER = {g:1, oz:28.349523125, lb:453.59237};
   var wUnit = "g", estUnit = "metric", estPerson = 1, estValue = null;
 
