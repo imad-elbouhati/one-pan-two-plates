@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One Pan, Two Plates: same dinner, different portions</title>
+<meta name="description" content="Free portion splitter for couples with different calorie targets. Cook one dinner, weigh the finished dish, get the grams for each plate.">
+<meta property="og:title" content="One Pan, Two Plates">
+<meta property="og:description" content="Same dinner. Different portions. Enter both calorie targets and the cooked weight of your dish to get the grams for each plate.">
+<meta name="theme-color" content="#F3EEE4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='22' cy='34' r='16' fill='%232F6B4F'/%3E%3Ccircle cx='44' cy='34' r='16' fill='%23C8792E'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#F3EEE4; --paper:#FFFDF8; --ink:#23241F; --muted:#5E5F57; --line:#E2DACB;
+    --green:#2F6B4F; --green-dark:#24543E; --green-soft:#E3EEE7;
+    --amber:#B9672A; --amber-soft:#F6E7D8;
+    --error:#A6342A; --radius:14px;
+    --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.5}
+  .wrap{max-width:640px;margin:0 auto;padding:0 20px}
+  a{color:var(--green-dark)}
+  :focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:6px}
+
+  /* header */
+  header.site{padding:18px 0 4px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;letter-spacing:.01em;color:var(--ink);text-decoration:none}
+  .brand svg{flex:none}
+
+  /* hero */
+  .hero{padding:22px 0 8px}
+  .hero h1{font-size:clamp(32px,8.5vw,46px);line-height:1.08;letter-spacing:-.02em;margin:0 0 14px}
+  .hero p{margin:0 0 22px;color:var(--muted);font-size:18px;max-width:34em}
+  .btn{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:700;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;min-height:54px;padding:0 24px;font-size:17px}
+  .btn-primary{background:var(--green);color:#fff}
+  .btn-primary:hover{background:var(--green-dark)}
+  .btn-block{width:100%}
+
+  /* steps */
+  .steps{list-style:none;padding:0;margin:30px 0 8px;display:grid;gap:12px}
+  .steps li{display:flex;gap:14px;align-items:flex-start}
+  .step-ic{flex:none;width:44px;height:44px;border-radius:12px;background:var(--paper);border:1px solid var(--line);display:grid;place-items:center}
+  .steps b{display:block;font-size:16px}
+  .steps span{color:var(--muted);font-size:15px}
+  @media (min-width:600px){.steps{grid-template-columns:repeat(3,1fr)}.steps li{flex-direction:column;gap:10px}}
+
+  /* calculator */
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:22px 18px;margin:26px 0}
+  @media (min-width:480px){.card{padding:28px 26px}}
+  .card h2{font-size:24px;line-height:1.2;margin:0 0 4px;letter-spacing:-.01em}
+  .stage{margin-top:6px}
+  .stage + .stage{border-top:1px solid var(--line);margin-top:26px;padding-top:24px}
+  .stage-label{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px}
+  .num{width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:13px;letter-spacing:0}
+  .stage h3{font-size:21px;margin:0 0 4px;line-height:1.25}
+  .hint{color:var(--muted);font-size:15px;margin:0 0 14px}
+
+  .people{display:grid;gap:12px;margin-top:14px}
+  @media (min-width:480px){.people{grid-template-columns:1fr 1fr}}
+  .person{border:1.5px solid var(--line);border-radius:12px;padding:14px 14px 12px;background:#fff}
+  .person.p1{border-top:5px solid var(--green)}
+  .person.p2{border-top:5px solid var(--amber)}
+  .person-name{font-weight:700;font-size:16px;display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+  .dot.p1{background:var(--green)} .dot.p2{background:var(--amber)}
+  label.field{display:block;font-size:14px;font-weight:600;color:var(--muted);margin-bottom:6px}
+  .inputbox{display:flex;align-items:center;border:1.5px solid #CFC6B5;border-radius:10px;background:#fff;min-height:54px;overflow:hidden}
+  .inputbox:focus-within{border-color:var(--green);box-shadow:0 0 0 3px var(--green-soft)}
+  .inputbox.invalid{border-color:var(--error)}
+  .person,.est-grid > div,.people{min-width:0}
+  .inputbox input{flex:1;min-width:0;width:100%;border:0;background:transparent;font:inherit;font-size:22px;font-weight:600;padding:10px 12px;color:var(--ink);font-variant-numeric:tabular-nums}
+  .inputbox input:focus{outline:none}
+  .inputbox input::placeholder{color:#B4AC9C;font-weight:500}
+  .unit{padding:0 12px;color:var(--muted);font-size:15px;white-space:nowrap}
+  .linkbtn{appearance:none;background:none;border:0;padding:6px 0;margin-top:8px;font:inherit;font-size:15px;color:var(--green-dark);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:36px}
+  .err{color:var(--error);font-size:14px;font-weight:600;margin:6px 0 0;min-height:0}
+  .err:empty{display:none}
+
+  .seg{display:inline-flex;border:1.5px solid #CFC6B5;border-radius:10px;overflow:hidden;background:#fff}
+  .seg button{appearance:none;border:0;background:transparent;font:inherit;font-size:15px;font-weight:600;padding:0 14px;min-height:44px;cursor:pointer;color:var(--muted)}
+  .seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+  .row{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+  .row .inputbox{flex:1 1 160px}
+
+  /* estimator */
+  .estimator{margin-top:14px;border:1px dashed #CFC6B5;border-radius:12px;padding:16px;background:#FBF8F1}
+  .estimator h4{margin:0 0 2px;font-size:17px}
+  .est-grid{display:grid;gap:12px;grid-template-columns:1fr 1fr;margin-top:12px}
+  .est-grid .full{grid-column:1/-1}
+  select{width:100%;min-height:50px;border:1.5px solid #CFC6B5;border-radius:10px;background:#fff;font:inherit;font-size:16px;padding:0 10px;color:var(--ink)}
+  .est-grid .inputbox{min-height:50px}
+  .est-grid .inputbox input{font-size:18px}
+  .est-result{margin-top:14px;padding:14px;border-radius:10px;background:var(--green-soft)}
+  .est-result strong{font-size:20px}
+  .est-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .btn-secondary{background:#fff;color:var(--green-dark);border:1.5px solid var(--green);min-height:46px;font-size:16px;padding:0 16px}
+  .small{font-size:13.5px;color:var(--muted)}
+
+  details.help{margin-top:8px}
+  details.help summary{cursor:pointer;color:var(--green-dark);font-size:15px;text-decoration:underline;text-underline-offset:3px;min-height:36px;display:inline-flex;align-items:center;list-style:none}
+  details.help summary::-webkit-details-marker{display:none}
+  details.help p{margin:6px 0 0;font-size:15px;color:var(--muted);background:#FBF8F1;border-radius:10px;padding:10px 12px}
+
+  .optional-divider{display:flex;align-items:center;gap:10px;margin:22px 0 10px;color:var(--muted);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+  .optional-divider::before,.optional-divider::after{content:"";flex:1;height:1px;background:var(--line)}
+
+  .note{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--amber-soft);font-size:15px;color:#5A3B1C}
+  .note[hidden]{display:none}
+  .submit-area{margin-top:26px}
+
+  /* result */
+  #result{scroll-margin-top:16px}
+  .result-card{border:0;background:var(--ink);color:#fff;padding:24px 18px}
+  @media (min-width:480px){.result-card{padding:30px 26px}}
+  .result-card h2{color:#fff}
+  .result-sub{color:#CFCBBF;font-size:15px;margin:0 0 18px}
+  .splitbar{display:flex;height:56px;border-radius:12px;overflow:hidden;margin:4px 0 18px;background:#3A3B35}
+  .splitbar div{display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:#fff;min-width:0;transition:flex-basis .5s ease}
+  .seg-a{background:var(--green)} .seg-b{background:var(--amber)}
+  .plates{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .plate{background:#2E2F29;border-radius:12px;padding:14px}
+  .plate .who{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:#E8E4D8}
+  .plate .grams{white-space:nowrap;font-size:clamp(24px,7.4vw,38px);font-weight:800;line-height:1.1;margin-top:8px;font-variant-numeric:tabular-nums}
+  .plate .pct{color:#CFCBBF;font-size:15px}
+  .plate .kcal{margin-top:8px;padding-top:8px;border-top:1px solid #45463F;font-size:15px;color:#E8E4D8}
+  .assume{margin:18px 0 0;font-size:14.5px;color:#CFCBBF}
+  .assume b{color:#fff}
+  .recalc{color:#fff}
+
+  /* CTA */
+  .cta-card{border:2px solid var(--green);background:#fff}
+  .cta-card .eyebrow{font-weight:700;color:var(--green-dark);font-size:16px;margin:0 0 2px}
+  .cta-card h2{font-size:28px;margin-bottom:8px}
+  .cta-card p.lead{color:var(--muted);margin:0 0 16px}
+  .checks{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:8px}
+  .checks li{display:flex;gap:10px;align-items:flex-start;font-size:16px}
+  .checks svg{flex:none;margin-top:3px}
+  .cta-sub{text-align:center;font-size:14px;color:var(--muted);margin:10px 0 0}
+
+  .privacy{display:flex;gap:12px;align-items:flex-start;font-size:14.5px;color:var(--muted);margin:10px 0 28px}
+  .privacy svg{flex:none;margin-top:2px}
+  footer{border-top:1px solid var(--line);padding:20px 0 40px;font-size:13.5px;color:var(--muted)}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="site">
+  <a class="brand" href="#top" id="top" aria-label="One Pan, Two Plates, home">
+    <svg width="34" height="28" viewBox="0 0 68 56" aria-hidden="true"><ellipse cx="22" cy="30" rx="18" ry="18" fill="#2F6B4F"/><ellipse cx="22" cy="30" rx="11" ry="11" fill="#FFFDF8"/><ellipse cx="48" cy="30" rx="18" ry="18" fill="#B9672A"/><ellipse cx="48" cy="30" rx="11" ry="11" fill="#FFFDF8"/></svg>
+    One Pan, Two Plates
+  </a>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="hero-title">
+    <h1 id="hero-title">Same dinner.<br>Different portions.</h1>
+    <p>Enter both calorie targets and the cooked weight of your dish. We’ll tell you how much goes on each plate.</p>
+    <a class="btn btn-primary" href="#calculator" id="hero-cta">Calculate my portions</a>
+
+    <ol class="steps" aria-label="How it works">
+      <li><div class="step-ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2F6B4F" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M3 20c0-3 2.5-5 5-5s5 2 5 5M11 20c0-3 2.5-5 5-5s5 2 5 5"/></svg></div><div><b>1. Set your targets</b><span>Each person’s daily calories.</span></div></li>
+      <li><div class="step-ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2F6B4F" stroke-width="2" stroke-linecap="round"><path d="M4 20h16l-1.5-9h-13z"/><circle cx="12" cy="15.5" r="2"/><path d="M8 7h8M12 7v4"/></svg></div><div><b>2. Weigh the dish</b><span>The finished food, after cooking.</span></div></li>
+      <li><div class="step-ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2F6B4F" stroke-width="2"><circle cx="7.5" cy="12" r="5"/><circle cx="17" cy="12" r="6"/></svg></div><div><b>3. Split the plates</b><span>Grams for each person.</span></div></li>
+    </ol>
+  </section>
+
+  <section class="card" id="calculator" aria-labelledby="calc-title" tabindex="-1">
+    <h2 id="calc-title">Split one dinner for two</h2>
+    <form id="calc-form" novalidate>
+
+      <div class="stage">
+        <div class="stage-label"><span class="num" aria-hidden="true">1</span> Your targets</div>
+        <h3>Who’s eating?</h3>
+        <p class="hint">Each person’s daily calorie target. <button type="button" class="linkbtn" id="example-btn" style="margin:0;padding:0;min-height:0">Try an example</button></p>
+
+        <div class="people">
+          <div class="person p1">
+            <div class="person-name"><span class="dot p1" aria-hidden="true"></span>Person 1</div>
+            <label class="field" for="t1">Daily calorie target</label>
+            <div class="inputbox" id="t1-box"><input id="t1" name="t1" inputmode="numeric" autocomplete="off" placeholder="1600" aria-describedby="t1-err"><span class="unit">kcal/day</span></div>
+            <p class="err" id="t1-err" aria-live="polite"></p>
+            <button type="button" class="linkbtn est-open" data-person="1" aria-expanded="false" aria-controls="estimator">Don’t know it? Estimate</button>
+          </div>
+          <div class="person p2">
+            <div class="person-name"><span class="dot p2" aria-hidden="true"></span>Person 2</div>
+            <label class="field" for="t2">Daily calorie target</label>
+            <div class="inputbox" id="t2-box"><input id="t2" name="t2" inputmode="numeric" autocomplete="off" placeholder="2500" aria-describedby="t2-err"><span class="unit">kcal/day</span></div>
+            <p class="err" id="t2-err" aria-live="polite"></p>
+            <button type="button" class="linkbtn est-open" data-person="2" aria-expanded="false" aria-controls="estimator">Don’t know it? Estimate</button>
+          </div>
+        </div>
+
+        <div class="estimator" id="estimator" hidden>
+          <h4 id="est-title">Estimate Person 1’s daily target</h4>
+          <p class="small" style="margin:0">Estimate only. Your actual needs may differ.</p>
+          <div style="margin-top:12px" role="group" aria-label="Units for height and weight">
+            <div class="seg" id="est-units">
+              <button type="button" data-u="metric" aria-pressed="true">cm · kg</button>
+              <button type="button" data-u="imperial" aria-pressed="false">ft · lb</button>
+            </div>
+          </div>
+          <div class="est-grid">
+            <div>
+              <label class="field" for="e-sex">Sex</label>
+              <select id="e-sex"><option value="f">Female</option><option value="m">Male</option></select>
+            </div>
+            <div>
+              <label class="field" for="e-age">Age</label>
+              <div class="inputbox"><input id="e-age" inputmode="numeric" placeholder="32" autocomplete="off"><span class="unit">yrs</span></div>
+            </div>
+            <div class="metric-only">
+              <label class="field" for="e-cm">Height</label>
+              <div class="inputbox"><input id="e-cm" inputmode="numeric" placeholder="170" autocomplete="off"><span class="unit">cm</span></div>
+            </div>
+            <div class="metric-only">
+              <label class="field" for="e-kg">Weight</label>
+              <div class="inputbox"><input id="e-kg" inputmode="decimal" placeholder="72" autocomplete="off"><span class="unit">kg</span></div>
+            </div>
+            <div class="imperial-only" hidden>
+              <label class="field" for="e-ft">Height</label>
+              <div class="row" style="flex-wrap:nowrap;gap:6px">
+                <div class="inputbox" style="flex:1"><input id="e-ft" inputmode="numeric" placeholder="5" autocomplete="off" aria-label="Height, feet"><span class="unit">ft</span></div>
+                <div class="inputbox" style="flex:1"><input id="e-in" inputmode="numeric" placeholder="7" autocomplete="off" aria-label="Height, inches"><span class="unit">in</span></div>
+              </div>
+            </div>
+            <div class="imperial-only" hidden>
+              <label class="field" for="e-lb">Weight</label>
+              <div class="inputbox"><input id="e-lb" inputmode="decimal" placeholder="160" autocomplete="off"><span class="unit">lb</span></div>
+            </div>
+            <div class="full">
+              <label class="field" for="e-act">Activity</label>
+              <select id="e-act">
+                <option value="1.2">Mostly sitting</option>
+                <option value="1.375" selected>Light: 1–3 workouts/week</option>
+                <option value="1.55">Moderate: 3–5 workouts/week</option>
+                <option value="1.725">Very active: 6–7 hard days/week</option>
+              </select>
+            </div>
+            <div class="full">
+              <label class="field" for="e-goal">Goal</label>
+              <select id="e-goal">
+                <option value="lose">Lose weight</option>
+                <option value="maintain" selected>Maintain weight</option>
+                <option value="build">Build muscle</option>
+              </select>
+            </div>
+          </div>
+          <p class="err" id="est-err" aria-live="polite"></p>
+          <div class="est-actions">
+            <button type="button" class="btn btn-secondary" id="est-calc">Estimate</button>
+            <button type="button" class="linkbtn" id="est-close" style="margin:0">Close</button>
+          </div>
+          <div class="est-result" id="est-result" hidden aria-live="polite">
+            <div id="est-text"></div>
+            <div class="est-actions"><button type="button" class="btn btn-primary" id="est-use" style="min-height:46px;font-size:16px">Use this target</button></div>
+            <p class="small" style="margin:10px 0 0">Estimate only, using a standard formula. Your actual needs may differ.</p>
+          </div>
+        </div>
+
+        <p class="note" id="low-note" hidden>Very low calorie targets may not be appropriate for everyone. If you’re unsure about a target, consider speaking with a qualified healthcare professional.</p>
+      </div>
+
+      <div class="stage">
+        <div class="stage-label"><span class="num" aria-hidden="true">2</span> The dish</div>
+        <h3>Now weigh the finished dish</h3>
+        <p class="hint">The whole cooked dish, without the pan.</p>
+        <label class="field" for="w">Finished dish weight</label>
+        <div class="row">
+          <div class="inputbox" id="w-box"><input id="w" name="w" inputmode="decimal" autocomplete="off" placeholder="1800" aria-describedby="w-err"></div>
+          <div class="seg" id="w-units" role="group" aria-label="Weight unit">
+            <button type="button" data-u="g" aria-pressed="true">g</button>
+            <button type="button" data-u="oz" aria-pressed="false">oz</button>
+            <button type="button" data-u="lb" aria-pressed="false">lb</button>
+          </div>
+        </div>
+        <p class="err" id="w-err" aria-live="polite"></p>
+        <details class="help"><summary>How do I weigh it?</summary><p>Weigh the empty pot or dish first. Weigh it again with the finished food in it. Subtract the empty weight: that’s your number.</p></details>
+
+        <div class="optional-divider">Optional</div>
+        <label class="field" for="c">Total calories in the dish</label>
+        <div class="inputbox" id="c-box"><input id="c" name="c" inputmode="numeric" autocomplete="off" placeholder="2500" aria-describedby="c-hint c-err"><span class="unit">kcal</span></div>
+        <p class="small" id="c-hint" style="margin:6px 0 0">Add this if you also want calories per plate. The weight alone is enough for the split, but it can’t tell us the calories.</p>
+        <p class="err" id="c-err" aria-live="polite"></p>
+      </div>
+
+      <div class="submit-area">
+        <p class="err" id="form-err" aria-live="assertive"></p>
+        <button type="submit" class="btn btn-primary btn-block">Split our portions</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card result-card" id="result" aria-labelledby="result-title" hidden tabindex="-1">
+    <h2 id="result-title">Here’s your split</h2>
+    <p class="result-sub" id="result-sub"></p>
+    <div class="splitbar" role="img" id="splitbar" aria-label="">
+      <div class="seg-a" id="bar-a"></div><div class="seg-b" id="bar-b"></div>
+    </div>
+    <div class="plates">
+      <div class="plate"><div class="who"><span class="dot p1" aria-hidden="true"></span>Person 1</div><div class="grams" id="g1"></div><div class="pct" id="p1"></div><div class="kcal" id="k1" hidden></div></div>
+      <div class="plate"><div class="who"><span class="dot p2" aria-hidden="true"></span>Person 2</div><div class="grams" id="g2"></div><div class="pct" id="p2"></div><div class="kcal" id="k2" hidden></div></div>
+    </div>
+    <p class="assume"><b>This split assumes the dish is evenly mixed</b>, like a stew, curry or pasta bake. If your meal has separate parts, such as chicken, rice and sauce, you may want to adjust each part.</p>
+    <p class="assume" style="margin-top:8px"><a href="#calculator" class="recalc">Change the numbers</a></p>
+  </section>
+
+  <section class="card cta-card" id="cta" aria-labelledby="cta-title" hidden>
+    <p class="eyebrow">You solved tonight’s dinner.</p>
+    <h2 id="cta-title">Want the other 4?</h2>
+    <p class="lead">We plan your whole week around dinners you already cook, with each person’s portion worked out for you.</p>
+    <ul class="checks">
+      <li><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#2F6B4F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>5 shared dinners a week</li>
+      <li><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#2F6B4F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Portions in grams for each person, ingredient by ingredient</li>
+      <li><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#2F6B4F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>One shopping list a week</li>
+      <li><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#2F6B4F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Built around meals you already like</li>
+      <li><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#2F6B4F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>$19 for the first 4 weeks, one-time payment, no subscription</li>
+      <li><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#2F6B4F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Full refund if week 1 doesn’t work for you</li>
+    </ul>
+    <a class="btn btn-primary btn-block" id="cta-btn" href="https://shareddinnerplans.carrd.co/?ref=calculator" data-goatcounter-click="cta_clicked" data-goatcounter-title="CTA clicked: plan our week">Plan our week — $19</a>
+    <p class="cta-sub">Takes a few minutes to tell us what you already cook. Nothing is charged until you get an invoice.</p>
+  </section>
+
+  <div class="privacy">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5E5F57" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+    <p style="margin:0">Everything you type stays on your device. No account, no email, nothing saved. We only count anonymous visits and button clicks, without cookies.</p>
+  </div>
+</main>
+
+<footer>
+  <p style="margin:0 0 6px">One Pan, Two Plates is a free tool by <a href="https://shareddinnerplans.carrd.co/?ref=calculator-footer">Shared Dinner Plans</a>.</p>
+  <p style="margin:0">All numbers are estimates, not medical or dietary advice.</p>
+</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  // ---- Analytics config: GoatCounter site code. Empty = analytics off. ----
+  var GOATCOUNTER_CODE = "";
+  if (GOATCOUNTER_CODE) {
+    var s = document.createElement("script");
+    s.async = true; s.src = "https://gc.zgo.at/count.js";
+    s.setAttribute("data-goatcounter", "https://" + GOATCOUNTER_CODE + ".goatcounter.com/count");
+    document.head.appendChild(s);
+  }
+  var calcCounted = false;
+  function trackCalculation(){
+    // Sends only an event name. Never any number the user typed or any result.
+    if (calcCounted) return;
+    if (window.goatcounter && typeof window.goatcounter.count === "function") {
+      window.goatcounter.count({path: "calculator_used", title: "Valid calculation", event: true});
+      calcCounted = true;
+    }
+  }
+
+  var $ = function(id){ return document.getElementById(id); };
+  var G_PER = {g:1, oz:28.349523125, lb:453.59237};
+  var wUnit = "g", estUnit = "metric", estPerson = 1, estValue = null;
+
+  function parseNum(v){
+    if (v == null) return NaN;
+    v = String(v).trim().replace(/\s/g, "").replace(/,(?=\d{3}(\D|$))/g, "").replace(",", ".");
+    if (v === "") return NaN;
+    if (!/^-?\d*\.?\d+$/.test(v)) return NaN;
+    return parseFloat(v);
+  }
+  function fmt(n){ return Math.round(n).toLocaleString("en-US"); }
+  function setErr(id, boxId, msg){
+    $(id).textContent = msg || "";
+    if (boxId) $(boxId).classList.toggle("invalid", !!msg);
+  }
+
+  function segSetup(groupId, onChange){
+    var btns = $(groupId).querySelectorAll("button");
+    btns.forEach(function(b){
+      b.addEventListener("click", function(){
+        btns.forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+        onChange(b.getAttribute("data-u"));
+      });
+    });
+  }
+  segSetup("w-units", function(u){
+    wUnit = u;
+    $("w").placeholder = u === "g" ? "1800" : (u === "oz" ? "64" : "4");
+    $("w").setAttribute("inputmode", "decimal");
+  });
+  segSetup("est-units", function(u){
+    estUnit = u;
+    document.querySelectorAll(".metric-only").forEach(function(e){ e.hidden = u !== "metric"; });
+    document.querySelectorAll(".imperial-only").forEach(function(e){ e.hidden = u !== "imperial"; });
+  });
+
+  // ---- Target validation ----
+  function checkTarget(n, errId, boxId){
+    if (isNaN(n)) { setErr(errId, boxId, "Enter a daily calorie target."); return false; }
+    if (n < 0) { setErr(errId, boxId, "Please enter a positive number."); return false; }
+    if (n === 0) { setErr(errId, boxId, "Enter a calorie target greater than 0."); return false; }
+    if (n < 500) { setErr(errId, boxId, "That looks too low for a daily target. Check the number."); return false; }
+    if (n > 8000) { setErr(errId, boxId, "That looks too high for a daily target. Check the number."); return false; }
+    setErr(errId, boxId, ""); return true;
+  }
+  function updateLowNote(){
+    var a = parseNum($("t1").value), b = parseNum($("t2").value);
+    var low = (a >= 500 && a < 1200) || (b >= 500 && b < 1200);
+    $("low-note").hidden = !low;
+  }
+  ["t1","t2"].forEach(function(id){
+    $(id).addEventListener("input", function(){ setErr(id + "-err", id + "-box", ""); updateLowNote(); });
+  });
+  $("w").addEventListener("input", function(){ setErr("w-err", "w-box", ""); });
+  $("c").addEventListener("input", function(){ setErr("c-err", "c-box", ""); });
+
+  // ---- Example ----
+  $("example-btn").addEventListener("click", function(){
+    $("t1").value = "1600"; $("t2").value = "2500"; $("w").value = "1800"; $("c").value = "2500";
+    document.querySelector('#w-units [data-u="g"]').click();
+    ["t1","t2"].forEach(function(id){ setErr(id + "-err", id + "-box", ""); });
+    setErr("w-err","w-box",""); setErr("c-err","c-box","");
+    updateLowNote();
+  });
+
+  // ---- Estimator (Mifflin-St Jeor x activity, goal adjustment, floor) ----
+  document.querySelectorAll(".est-open").forEach(function(b){
+    b.addEventListener("click", function(){
+      estPerson = parseInt(b.getAttribute("data-person"), 10);
+      $("est-title").textContent = "Estimate Person " + estPerson + "’s daily target";
+      $("estimator").hidden = false;
+      $("est-result").hidden = true; setErr("est-err", null, "");
+      document.querySelectorAll(".est-open").forEach(function(x){ x.setAttribute("aria-expanded", x === b ? "true" : "false"); });
+      $("estimator").scrollIntoView({block: "nearest"});
+      $("e-age").focus({preventScroll: true});
+    });
+  });
+  $("est-close").addEventListener("click", function(){
+    $("estimator").hidden = true;
+    document.querySelectorAll(".est-open").forEach(function(x){ x.setAttribute("aria-expanded", "false"); });
+  });
+  $("est-calc").addEventListener("click", function(){
+    var sex = $("e-sex").value, age = parseNum($("e-age").value);
+    var act = parseFloat($("e-act").value), goal = $("e-goal").value, cm, kg;
+    if (estUnit === "metric") { cm = parseNum($("e-cm").value); kg = parseNum($("e-kg").value); }
+    else {
+      var ft = parseNum($("e-ft").value), inch = parseNum($("e-in").value);
+      if (isNaN(inch)) inch = 0;
+      cm = (isNaN(ft) ? NaN : (ft * 12 + inch) * 2.54);
+      kg = parseNum($("e-lb").value) * 0.45359237;
+    }
+    if (isNaN(age) || age < 18 || age > 100) { setErr("est-err", null, "Enter an age between 18 and 100. This tool is for adults."); return; }
+    if (isNaN(cm) || cm < 120 || cm > 230) { setErr("est-err", null, "Enter a height between 120 and 230 cm (4 to 7 ft)."); return; }
+    if (isNaN(kg) || kg < 35 || kg > 250) { setErr("est-err", null, "Enter a weight between 35 and 250 kg (77 to 550 lb)."); return; }
+    setErr("est-err", null, "");
+    var bmr = 10 * kg + 6.25 * cm - 5 * age + (sex === "m" ? 5 : -161);
+    var maint = bmr * act;
+    var factor = goal === "lose" ? 0.85 : (goal === "build" ? 1.075 : 1);
+    var floor = sex === "m" ? 1500 : 1200;
+    var target = Math.max(maint * factor, floor);
+    var floored = maint * factor < floor;
+    target = Math.round(target / 50) * 50;
+    var maintR = Math.round(maint / 50) * 50;
+    estValue = target;
+    var goalTxt = goal === "lose" ? "to lose weight" : (goal === "build" ? "to build muscle" : "to maintain");
+    $("est-text").innerHTML = (goal === "maintain" ? "<strong>Estimated target: ~" + fmt(target) + " kcal/day</strong>" : "Estimated maintenance: ~" + fmt(maintR) + " kcal/day<br><strong>Suggested target " + goalTxt + ": ~" + fmt(target) + " kcal/day</strong>") +
+      (floored ? '<br><span class="small">This tool doesn’t suggest targets below ' + fmt(floor) + ' kcal/day.</span>' : "");
+    $("est-use").textContent = "Use this for Person " + estPerson;
+    $("est-result").hidden = false;
+  });
+  $("est-use").addEventListener("click", function(){
+    if (estValue == null) return;
+    var id = "t" + estPerson;
+    $(id).value = String(estValue);
+    setErr(id + "-err", id + "-box", "");
+    updateLowNote();
+    $("estimator").hidden = true;
+    document.querySelectorAll(".est-open").forEach(function(x){ x.setAttribute("aria-expanded", "false"); });
+    $(id).focus();
+  });
+
+  // ---- Main calculation ----
+  function roundWeight(grams){
+    if (wUnit === "g") return {val: Math.round(grams / 5) * 5, txt: function(v){ return fmt(v) + " g"; }};
+    var v = grams / G_PER[wUnit];
+    if (wUnit === "oz") return {val: Math.round(v * 2) / 2, txt: function(x){ return x.toLocaleString("en-US", {maximumFractionDigits: 1}) + " oz"; }};
+    return {val: Math.round(v * 10) / 10, txt: function(x){ return x.toLocaleString("en-US", {maximumFractionDigits: 1}) + " lb"; }};
+  }
+
+  $("calc-form").addEventListener("submit", function(e){
+    e.preventDefault();
+    var a = parseNum($("t1").value), b = parseNum($("t2").value);
+    var w = parseNum($("w").value), c = parseNum($("c").value);
+    var ok1 = checkTarget(a, "t1-err", "t1-box");
+    var ok2 = checkTarget(b, "t2-err", "t2-box");
+    var okW = true, okC = true;
+    var grams = w * G_PER[wUnit];
+    if (isNaN(w)) { setErr("w-err", "w-box", "Enter the weight of the finished dish."); okW = false; }
+    else if (w <= 0) { setErr("w-err", "w-box", "Dish weight must be greater than 0."); okW = false; }
+    else if (grams < 100) { setErr("w-err", "w-box", "That’s very light for a dinner for two. Check the weight and the unit."); okW = false; }
+    else if (grams > 10000) { setErr("w-err", "w-box", "That’s over 10 kg. Check the weight and the unit."); okW = false; }
+    else setErr("w-err", "w-box", "");
+    if ($("c").value.trim() !== "") {
+      if (isNaN(c) || c <= 0) { setErr("c-err", "c-box", "Enter the dish’s total calories as a positive number, or leave it empty."); okC = false; }
+      else if (c > 20000) { setErr("c-err", "c-box", "That looks very high. Check the number, or leave it empty."); okC = false; }
+      else setErr("c-err", "c-box", "");
+    } else { c = NaN; setErr("c-err", "c-box", ""); }
+
+    if (!(ok1 && ok2)) { $("form-err").textContent = "Enter both calorie targets to continue."; }
+    else if (!okW || !okC) { $("form-err").textContent = "Check the highlighted field."; }
+    else { $("form-err").textContent = ""; }
+    if (!(ok1 && ok2 && okW && okC)) {
+      var first = document.querySelector(".inputbox.invalid input");
+      if (first) first.focus();
+      return;
+    }
+
+    var shareA = a / (a + b);
+    var pctA = Math.round(shareA * 100), pctB = 100 - pctA;
+    var r = roundWeight(grams);
+    var totalDisp = r.val;
+    var aDisp = roundWeight(grams * shareA).val;
+    var bDisp = Math.round((totalDisp - aDisp) * 10) / 10;
+
+    $("g1").textContent = r.txt(aDisp);
+    $("g2").textContent = r.txt(bDisp);
+    $("p1").textContent = pctA + "% of the dish";
+    $("p2").textContent = pctB + "% of the dish";
+    $("bar-a").style.flexBasis = pctA + "%"; $("bar-b").style.flexBasis = pctB + "%";
+    $("bar-a").textContent = pctA >= 12 ? pctA + "%" : ""; $("bar-b").textContent = pctB >= 12 ? pctB + "%" : "";
+    $("splitbar").setAttribute("aria-label", "Person 1 gets " + pctA + " percent, Person 2 gets " + pctB + " percent of the dish.");
+    $("result-sub").textContent = "From " + r.txt(totalDisp) + " of finished food, split by your " + fmt(a) + " and " + fmt(b) + " kcal targets.";
+
+    if (!isNaN(c)) {
+      var kA = Math.round(c * shareA / 5) * 5, kB = Math.round((c - c * shareA) / 5) * 5;
+      $("k1").textContent = "~" + fmt(kA) + " kcal"; $("k2").textContent = "~" + fmt(kB) + " kcal";
+      $("k1").hidden = false; $("k2").hidden = false;
+    } else { $("k1").hidden = true; $("k2").hidden = true; }
+
+    $("result").hidden = false; $("cta").hidden = false;
+    $("result").scrollIntoView({behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"});
+    $("result").focus({preventScroll: true});
+    trackCalculation();
+  });
+})();
+</script>
+</body>
+</html>
